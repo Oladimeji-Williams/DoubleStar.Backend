@@ -29,6 +29,8 @@
     <PackageVersion Include="Microsoft.OpenApi" Version="2.7.5" />
     <PackageVersion Include="Microsoft.Extensions.Http" Version="10.0.10" />
     <PackageVersion Include="Resend" Version="0.15.0" />
+    <!-- Security pin for GHSA-x33c-w48q-qrgc (transitive dependency) -->
+    <PackageVersion Include="Microsoft.AspNetCore.WebUtilities" Version="10.0.15" />
     <!-- Config -->
     <PackageVersion Include="DotNetEnv" Version="3.2.0" />
     <!-- Testing -->

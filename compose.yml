@@ -1,0 +1,30 @@
+
+services:
+  migrate:
+    build: .
+    command: ["--migrate-only"]
+    env_file: .env
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__DefaultConnection: "Host=global-postgres;Port=5432;Database=doublestardb;Username=postgres;Password=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}"
+    networks:
+      - database_network
+
+  api:
+    build: .
+    env_file: .env
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__DefaultConnection: "Host=global-postgres;Port=5432;Database=doublestardb;Username=postgres;Password=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}"
+    ports:
+      - "8080:8080"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    networks:
+      - database_network
+
+networks:
+  database_network:
+    external: true
+    name: databases_default

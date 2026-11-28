@@ -38,6 +38,10 @@ builder.Services
     .AddHealthChecks()
     .AddCheck<DatabaseHealthCheck>("database", tags: ["ready"]);
 
+// Hosting platforms (Render, etc.) tell the app which port to listen on via PORT.
+var port = Environment.GetEnvironmentVariable("PORT") ?? "8080";
+builder.WebHost.UseUrls($"http://0.0.0.0:{port}");
+
 var app = builder.Build();
 
 // `dotnet DoubleStar.API.dll --migrate-only` applies migrations and exits (for deploy pipelines).
@@ -71,7 +75,13 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 }
 
-app.UseHttpsRedirection();
+// In Production the host (Render) terminates HTTPS in front of the container,
+// so redirecting here would cause redirect loops.
+if (!app.Environment.IsProduction())
+{
+    app.UseHttpsRedirection();
+}
+
 app.UseStaticFiles();
 app.UseSecurityHeaders();
 app.UseApiCors();
@@ -90,6 +100,7 @@ app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => fa
 app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = check => check.Tags.Contains("ready") });
 
 app.MapControllers();
+app.MapGet("/healthz", () => Results.Ok("ok"));
 app.MapHub<RepairTrackingHub>("/hubs/repair-tracking");
 
 app.Run();

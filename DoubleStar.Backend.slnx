@@ -43,9 +43,6 @@
     <Project Path="src/Modules/Sales/DoubleStar.Modules.Sales/DoubleStar.Modules.Sales.csproj" />
   </Folder>
   <Folder Name="/tests/">
-  <Folder Name="/src/modules/Orders/">
-    <Project Path="src/Modules/Orders/DoubleStar.Modules.Orders/DoubleStar.Modules.Orders.csproj" />
-  </Folder>
     <Project Path="tests/DoubleStar.Api.IntegrationTests/DoubleStar.Api.IntegrationTests.csproj" />
     <Project Path="tests/DoubleStar.ArchitectureTests/DoubleStar.ArchitectureTests.csproj" />
   </Folder>

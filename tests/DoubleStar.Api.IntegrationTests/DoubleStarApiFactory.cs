@@ -85,84 +85,58 @@ public sealed class DoubleStarApiFactory
     {
         builder.UseEnvironment("Testing");
 
-        builder.ConfigureAppConfiguration((_, config) =>
+        var settings = new Dictionary<string, string?>
         {
-            config.AddInMemoryCollection(
-                new Dictionary<string, string?>
-                {
-                    ["ConnectionStrings:DefaultConnection"] =
-                        _postgres.GetConnectionString(),
+            ["ConnectionStrings:DefaultConnection"] = _postgres.GetConnectionString(),
 
-                    // JWT
-                    ["Jwt:Issuer"] =
-                        "DoubleStar.Tests",
+            // JWT
+            ["Jwt:Issuer"] = "DoubleStar.Tests",
+            ["Jwt:Audience"] = "DoubleStar.Tests",
+            ["Jwt:SecretKey"] = "integration-test-secret-key-needs-to-be-long-enough-for-hmac",
+            ["Jwt:AccessTokenExpirationMinutes"] = "15",
+            ["Jwt:RefreshTokenExpirationDays"] = "7",
 
-                    ["Jwt:Audience"] =
-                        "DoubleStar.Tests",
+            // Test administrator
+            ["Admin:Email"] = "admin@doublestar.local",
+            ["Admin:Password"] = "ChangeMe123!",
+            ["Admin:ResetPassword"] = "true",
 
-                    ["Jwt:SecretKey"] =
-                        "integration-test-secret-key-needs-to-be-long-enough-for-hmac",
+            // Frontend
+            ["Frontend:BaseUrl"] = "http://localhost:4200",
+            ["Cors:AllowedOrigins:0"] = "http://localhost:4200",
 
-                    ["Jwt:AccessTokenExpirationMinutes"] =
-                        "15",
+            // Email (IEmailSender is replaced with FakeEmailSender below)
+            ["Email:FromAddress"] = "test@doublestar.local",
+            ["Email:FromName"] = "DoubleStar Test",
 
-                    ["Jwt:RefreshTokenExpirationDays"] =
-                        "7",
+            // SMS
+            ["Sms:ApiKey"] = "test_dummy",
+            ["Sms:SenderId"] = "DoubleStar",
 
-                    // Test administrator
-                    ["Admin:Email"] =
-                        "admin@doublestar.local",
+            // Payments
+            ["Paystack:SecretKey"] = "sk_test_dummy",
+            // Apply migrations when the app starts, before any startup seeding runs
+            ["Database:MigrateOnStartup"] = "true",
 
-                    ["Admin:Password"] =
-                        "ChangeMe123!",
+            // Hosts
+            ["AllowedHosts"] = "*"
+        };
 
-                    ["Admin:ResetPassword"] =
-                        "true",
+        // Program.cs reads configuration while the host is being built,
+        // so these values must be applied early, not only as in-memory config.
+        foreach (var (key, value) in settings)
+        {
+            builder.UseSetting(key, value);
+        }
 
-                    // Frontend
-                    ["Frontend:BaseUrl"] =
-                        "http://localhost:4200",
-
-                    ["Cors:AllowedOrigins:0"] =
-                        "http://localhost:4200",
-
-                    // Email
-                    // No real Resend API key is required because
-                    // IEmailSender is replaced with FakeEmailSender below.
-                    ["Email:FromAddress"] =
-                        "test@doublestar.local",
-
-                    ["Email:FromName"] =
-                        "DoubleStar Test",
-
-                    // SMS
-                    ["Sms:ApiKey"] =
-                        "test_dummy",
-
-                    ["Sms:SenderId"] =
-                        "DoubleStar",
-
-                    // Payments
-                    ["Paystack:SecretKey"] =
-                        "sk_test_dummy",
-
-                    // Hosts
-                    ["AllowedHosts"] =
-                        "*"
-                });
-        });
+        builder.ConfigureAppConfiguration((_, config) => config.AddInMemoryCollection(settings));
 
         builder.ConfigureServices(services =>
         {
             /*
-             * Production registers:
-             *
-             * IEmailSender -> ResendEmailSender
-             *
-             * Integration tests must never call the real Resend API.
-             *
-             * Remove the production registration and replace it with
-             * the test implementation.
+             * Production registers IEmailSender -> ResendEmailSender.
+             * Integration tests must never call the real Resend API,
+             * so replace the production registrations with test fakes.
              */
             services.RemoveAll<IEmailSender>();
             services.RemoveAll<IPaymentGateway>();
