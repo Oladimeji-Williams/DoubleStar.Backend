@@ -103,6 +103,7 @@ public sealed class DoubleStarApiFactory
 
             // Frontend
             ["Frontend:BaseUrl"] = "http://localhost:4200",
+            ["Frontend:CustomerAppUrl"] = "http://localhost:4201",
             ["Cors:AllowedOrigins:0"] = "http://localhost:4200",
 
             // Email (IEmailSender is replaced with FakeEmailSender below)
