@@ -38,11 +38,19 @@ builder.Services
     .AddHealthChecks()
     .AddCheck<DatabaseHealthCheck>("database", tags: ["ready"]);
 
-// Hosting platforms (Render, etc.) tell the app which port to listen on via PORT.
-var port = Environment.GetEnvironmentVariable("PORT") ?? "8080";
-builder.WebHost.UseUrls($"http://0.0.0.0:{port}");
+// Hosting platforms (Render, etc.) provide PORT. Locally, the normal ASP.NET settings apply.
+var port = Environment.GetEnvironmentVariable("PORT");
+if (!string.IsNullOrEmpty(port))
+{
+    builder.WebHost.UseUrls($"http://0.0.0.0:{port}");
+}
 
 var app = builder.Build();
+var dbHost = (app.Configuration.GetConnectionString("DefaultConnection") ?? "")
+    .Split(';')
+    .FirstOrDefault(p => p.TrimStart().StartsWith("Host=", StringComparison.OrdinalIgnoreCase))
+    ?? "Host=unknown";
+app.Logger.LogInformation("Database target: {DbHost}", dbHost);
 
 // `dotnet DoubleStar.API.dll --migrate-only` applies migrations and exits (for deploy pipelines).
 // Setting Database__MigrateOnStartup=true does the same and then keeps serving (single-instance setups).
