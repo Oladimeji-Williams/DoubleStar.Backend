@@ -107,19 +107,21 @@ app.Run();
 
 static void LoadDotEnv()
 {
+    var fileName = Environment.GetEnvironmentVariable("DOTENV_FILE") ?? ".env";
+
     var directory = new DirectoryInfo(Directory.GetCurrentDirectory());
-    while (directory is not null && !File.Exists(Path.Combine(directory.FullName, ".env")))
+    while (directory is not null && !File.Exists(Path.Combine(directory.FullName, fileName)))
     {
         directory = directory.Parent;
     }
 
-    // No .env (containers, CI, production): configuration comes from real environment variables.
+    // No env file (containers, CI, production): configuration comes from real environment variables.
     if (directory is null)
     {
         return;
     }
 
-    DotNetEnv.Env.Load(Path.Combine(directory.FullName, ".env"));
+    DotNetEnv.Env.Load(Path.Combine(directory.FullName, fileName));
 }
 
 public partial class Program;
